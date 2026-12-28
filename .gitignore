@@ -1,0 +1,15 @@
+__pycache__/
+.venv/
+.browser-test/
+*.pyc
+public-epfl-test/
+epfl-cameras.tar.gz
+epfl-calibration-check.json
+synthetic-fixtures/
+demo-before*/
+demo-after*/
+viewer-validation/
+*.ply
+*.obj
+coverage.json
+CARDINAL-Coverage.html

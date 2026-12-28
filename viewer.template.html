@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CARDINAL · Карта покрытия</title>
+<style>
+:root{color-scheme:dark;--bg:#111417;--surface:#191d21;--panel:#1b2228;--border:#2c363d;--text:#eaeef0;--muted:#9aa8b2;--accent:#95e4cf;--strong:#53d9ac;--weak:#f1aa4f;--unknown:#e87582;--edge:#83bed6}
+*{box-sizing:border-box} body{margin:0;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--bg)}
+header{display:flex;justify-content:space-between;align-items:center;padding:24px clamp(16px,4vw,48px);border-bottom:1px solid var(--border);gap:18px;flex-wrap:wrap}
+.brand{font-size:11px;letter-spacing:.2em;color:var(--accent);font-weight:750;text-transform:uppercase}h1{font-size:25px;margin:6px 0 0;letter-spacing:-.03em}p{margin:0}.subtitle{color:var(--muted);max-width:680px;margin-top:8px}.pill{font-size:12px;padding:7px 12px;border:1px solid var(--border);border-radius:24px;color:var(--muted)}
+main{max-width:1460px;margin:auto;padding:24px clamp(14px,3vw,40px) 40px}.banner{border:1px solid #485658;background:#1a2929;border-radius:12px;padding:16px 18px;font-size:13px;margin:0 0 16px}.banner strong{color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;min-width:0}.kicker{color:var(--muted);font-size:12px}.num{font-variant-numeric:tabular-nums;font-size:31px;font-weight:650;margin:4px 0 2px}.strong{color:var(--strong)}.weak{color:var(--weak)}.unknown{color:var(--unknown)}.description{color:var(--muted);font-size:12px}
+.bar{display:flex;height:7px;overflow:hidden;border-radius:10px;background:var(--border);margin-bottom:20px}.bar span{height:100%;transition:width .2s}.bar .s{background:var(--strong)}.bar .w{background:var(--weak)}.bar .u{background:var(--unknown)}
+.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:16px;align-items:start}.box{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;min-width:0}.box-head{padding:16px 18px;border-bottom:1px solid var(--border)}h2{font-size:15px;margin:0 0 3px}.toolbar{display:flex;padding:10px 12px;border-bottom:1px solid var(--border);gap:9px;flex-wrap:wrap;align-items:center}.tool,button,.file{border:1px solid var(--border);color:var(--text);background:var(--panel);border-radius:8px;padding:8px 11px;font:inherit;cursor:pointer;white-space:normal}button:hover,.file:hover,.tool:hover{border-color:var(--accent)}button:focus-visible,.file:focus-within,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}input[type=checkbox]{accent-color:#73d8b8;margin-right:5px;vertical-align:-2px}.toolbar label{font-size:12px}.file{position:relative;display:inline-flex;align-items:center}.file input{position:absolute;width:100%;height:100%;opacity:0;cursor:pointer;inset:0}.stage{position:relative;min-height:425px;background:radial-gradient(ellipse at center,#282f35,#0f1316);overflow:hidden}.stage canvas{display:block;width:100%;height:440px;outline:none;cursor:grab;touch-action:none}.stage canvas:active{cursor:grabbing}.stage canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}.view-instruction{position:absolute;bottom:10px;left:13px;pointer-events:none;color:#b8c5cb;font-size:11px;background:#111417cf;padding:7px 10px;border-radius:7px;max-width:calc(100% - 24px)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 16px;font-size:12px;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:5px}.dot{display:inline-block;width:8px;height:8px;border-radius:100%}.dot.s{background:var(--strong)}.dot.w{background:var(--weak)}.dot.u{background:var(--unknown)}.dot.b{background:var(--edge)}
+.sidebar-content{padding:13px 15px}#zones{max-height:424px;overflow:auto;scrollbar-color:#48565e transparent;padding-right:2px}.zone{width:100%;margin-bottom:8px;text-align:left;display:flex;gap:10px;align-items:flex-start;padding:11px}.zone.active{border-color:var(--accent);background:#263733}.zone-index{color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}.zone-body{min-width:0}.zone-title{font-weight:650;margin-bottom:3px}.zone-detail{color:var(--muted);font-size:11px;overflow-wrap:anywhere}.zone-note{font-size:12px;color:var(--text);margin-top:5px}.zone-share{font-size:12px;color:var(--unknown)}.warning-list{margin:10px 0;padding-left:19px;color:var(--muted);font-size:12px}.warning-list li{margin:7px 0}.elements{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;line-height:1.35}.element{padding:8px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:3px}.element span{color:var(--muted)}.element b{font-variant-numeric:tabular-nums;font-weight:650}.hint{font-size:12px;color:var(--muted);margin:7px 0}.error{color:#ffadb5;white-space:pre-wrap;min-height:1em}.bottom-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.footer{margin-top:15px;color:var(--muted);font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stage canvas{height:390px}.stage{min-height:390px}.num{font-size:26px}}
+@media(max-width:520px){header{padding:16px}.cards{grid-template-columns:1fr;gap:8px}.card{padding:13px 15px}.num{font-size:27px}.stage canvas{height:330px}.stage{min-height:330px}.toolbar{gap:6px}.element{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">CARDINAL / Reconstruction Lab</div><h1>Карта покрытия сетки</h1><p class="subtitle" id="project-label">Локальный анализ</p></div><div class="pill">Локально · без сети · только анализ</div></header>
+<main>
+<div class="banner"><strong>Не реконструкция и не диагноз геометрии.</strong> Отметки показывают, где существующая сетка находится рядом с проверенными разреженными наблюдениями COLMAP. Неизвестные участки не дорисованы. Процент относится к выборке текущей сетки, не ко всему зданию или комнате.</div>
+<section class="cards" aria-label="Результаты покрытия">
+<div class="card"><div class="kicker">Сильная опора (прокси)</div><div id="strong" class="num strong">—</div><div class="description">Близкий 3D-трек с 3+ проверенными ракурсами и параллаксом.</div></div>
+<div class="card"><div class="kicker">Слабая опора</div><div id="weak" class="num weak">—</div><div class="description">Близкий трек, но недостаточно разнообразных наблюдений.</div></div>
+<div class="card"><div class="kicker">Без опоры в выборке</div><div id="unknown" class="num unknown">—</div><div class="description">Не найден проверенный близкий трек. Это не автоматически дыра.</div></div>
+</section>
+<div class="bar" aria-hidden="true"><span class="s" id="bar-s"></span><span class="w" id="bar-w"></span><span class="u" id="bar-u"></span></div>
+<div class="layout">
+<section class="box" aria-label="Просмотр сетки">
+<div class="box-head"><h2>Серая сетка, точки опоры и открытые края</h2><p class="hint">Вид в режиме X-ray: маркеры могут быть видны сквозь поверхность, это не расчёт видимости или окклюзии. Предпросмотр упрощён.</p></div>
+<div class="toolbar">
+<label class="tool"><input type="checkbox" id="mesh" checked>Сетка</label>
+<label class="tool"><input type="checkbox" id="show-strong" checked>Сильная</label><label class="tool"><input type="checkbox" id="show-weak" checked>Слабая</label><label class="tool"><input type="checkbox" id="show-unknown" checked>Нет опоры</label>
+<label class="tool"><input type="checkbox" id="boundaries" checked>Края</label><label class="tool"><input type="checkbox" id="cams">Камеры</label>
+<button id="reset">Сбросить вид</button>
+</div>
+<div class="stage"><canvas id="canvas" tabindex="0" role="img" aria-label="Интерактивная 3D-проекция карты покрытия сетки"></canvas><div class="view-instruction">Перетащите для вращения · колёсико для масштаба · стрелки и +/- с клавиатуры</div></div>
+<div class="legend"><span><i class="dot s"></i>опора</span><span><i class="dot w"></i>слабая</span><span><i class="dot u"></i>нет опоры</span><span><i class="dot b"></i>открытая граница</span></div>
+</section>
+<aside class="box">
+<div class="box-head"><h2>Куда направить досъёмку</h2><p class="hint">Приоритетная очередь по числу маркеров без опоры. Снимите отмеченные зоны с 3 положений, смещаясь и сохраняя перекрытие. Проверьте доступность и заслонение. За пределами сетки данных нет.</p></div>
+<div class="sidebar-content"><div id="zones"></div><p id="edge-warning" class="hint"></p><div class="bottom-actions"><button id="export" type="button">Скачать план JSON</button><label class="file">Открыть отчёт<input id="open-report" type="file" accept=".json,application/json" aria-label="Открыть другой JSON отчёт"></label></div><p class="error" id="error" role="status"></p></div>
+</aside>
+<section class="box">
+<div class="box-head"><h2>Параметры расчёта</h2><p class="hint">Одинаковый масштаб, порог и набор зон обязательны для сравнения до/после.</p></div>
+<div class="sidebar-content"><div class="elements" id="metrics"></div></div>
+</section>
+<section class="box"><div class="box-head"><h2>Границы применимости</h2></div><div class="sidebar-content"><ul class="warning-list" id="warnings"></ul></div></section>
+</div>
+<p class="footer">Метод: площадь-стратифицированная выборка существующих треугольников, сверка координат реальных наблюдений и углов между камерами, поиск расстояния до sparse-треков. Источник геометрии и треки должны совпадать по координатам.</p>
+</main>
+<script type="application/json" id="embedded-report">__REPORT_JSON__</script>
+<script>
+"use strict";
+let report;
+const $=id=>document.getElementById(id);
+const fmt=x=>typeof x==="number"&&Number.isFinite(x)?new Intl.NumberFormat("ru-RU",{maximumFractionDigits:4}).format(x):"—";
+const pct=x=>fmt(x)+" %";
+const colors=["#e87582","#f1aa4f","#53d9ac"];
+const cv=$("canvas"),ctx=cv.getContext("2d");
+let az=-.37,el=.32,zoom=1,selected=null,drag=null,queued=false;
+function node(tag,text,cls){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;}
+function vec(a){return Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)}
+function validate(r){
+ if(!r||r.schema!=="cardinal-coverage-v1"||!r.metrics||!r.preview||!r.boundary||!Array.isArray(r.warnings)||r.warnings.length>100||!Array.isArray(r.zones)||r.zones.length>6)throw Error("Неизвестный формат отчёта");
+ const m=r.metrics, p=r.preview, b=r.boundary;
+ if(![m.strong_pct,m.weak_pct,m.unknown_pct].every(x=>Number.isFinite(x)&&x>=0&&x<=100)||Math.abs(m.strong_pct+m.weak_pct+m.unknown_pct-100)>.04)throw Error("Недопустимые метрики");
+ if(!Array.isArray(p.bounds)||p.bounds.length!==2||!p.bounds.every(vec)||p.bounds[0].some((x,i)=>p.bounds[1][i]<x)||!p.bounds[0].some((x,i)=>p.bounds[1][i]>x))throw Error("Некорректные границы сетки");
+ if(!Array.isArray(p.triangles)||p.triangles.length>6000||!p.triangles.every(t=>Array.isArray(t)&&t.length===3&&t.every(vec)))throw Error("Некорректные треугольники");
+ if(!Array.isArray(p.samples)||p.samples.length<100||p.samples.length>20000||!p.samples.every(s=>Array.isArray(s)&&s.length===4&&s.slice(0,3).every(Number.isFinite)&&[0,1,2].includes(s[3])))throw Error("Некорректные образцы");
+ const count=[0,0,0];for(const s of p.samples)count[s[3]]++;
+ if(Math.abs(count[0]*100/p.samples.length-m.unknown_pct)>.02||Math.abs(count[1]*100/p.samples.length-m.weak_pct)>.02||Math.abs(count[2]*100/p.samples.length-m.strong_pct)>.02)throw Error("Метрики не согласованы с образцами");
+ if(!Array.isArray(p.camera_centers)||p.camera_centers.length>200||!p.camera_centers.every(vec))throw Error("Некорректные камеры");
+ if(!Array.isArray(b.edges)||b.edges.length>500||!b.edges.every(e=>Array.isArray(e)&&e.length===2&&e.every(vec)))throw Error("Некорректные края");
+ if(!r.zones.every(z=>z&&vec(z.target)&&Number.isFinite(z.unknown_share_percent)&&z.unknown_share_percent>=0&&z.unknown_share_percent<=100&&(!z.anchor_center||vec(z.anchor_center))&&(!z.offset_hints||(Array.isArray(z.offset_hints)&&z.offset_hints.length<=3&&z.offset_hints.every(h=>h&&vec(h.position))))))throw Error("Некорректные зоны");
+ return r;
+}
+function setReport(r){report=validate(r);selected=null;az=-.37;el=.32;zoom=1;$("project-label").textContent=String(report.label||"Локальный проект")+" · "+String(report.input_format||"Демонстрационные данные");const m=report.metrics;
+ for(const [id,value] of [["strong",m.strong_pct],["weak",m.weak_pct],["unknown",m.unknown_pct]])$(id).textContent=pct(value);
+ for(const [id,value] of [["bar-s",m.strong_pct],["bar-w",m.weak_pct],["bar-u",m.unknown_pct]])$(id).style.width=value+"%";
+ const metricDefs=[["Вершины / треугольники",fmt(m.vertices)+" / "+fmt(m.faces)],["Образцы площади",fmt(m.samples)],["Проверено треков",fmt(m.track_examined)+" / "+fmt(m.track_total)],["Сильные треки",fmt(m.strong_tracks)],["Слабые треки",fmt(m.weak_tracks)],["Зарегистрированные кадры",fmt(m.registered_images)],["Порог близости",fmt(m.tolerance_model_units)+" ед. ("+fmt(m.tolerance_percent_diagonal)+"% диаг.)"],["Ошибка проекции ≤",fmt(m.max_reprojection_px)+" px"],["Разнос ракурсов ≥",fmt(m.min_view_separation_deg)+"° / "+fmt(m.min_wide_baseline_deg)+"° широкий"],["Открытые края",report.boundary.computed?fmt(report.boundary.boundary_edge_count):"Не рассчитаны"],["Неманифолдные края",report.boundary.computed?fmt(report.boundary.nonmanifold_edge_count):"Не рассчитаны"]];
+ $("metrics").replaceChildren(...metricDefs.map(([a,b])=>{let d=node("div",undefined,"element");d.append(node("span",a),node("b",b));return d;}));
+ $("warnings").replaceChildren(...report.warnings.map(x=>node("li",x)));
+ let zoneList=$("zones");zoneList.replaceChildren();
+ if(report.zones.length===0)zoneList.append(node("p","В выбранной выборке нет зон без опоры. Это не подтверждает полноту всей сцены.","hint"));
+ report.zones.forEach((z,i)=>{const button=node("button",undefined,"zone");button.type="button";button.setAttribute("aria-label","Показать зону "+(i+1));button.setAttribute("aria-pressed","false");
+ let inner=node("div",undefined,"zone-body");inner.append(node("div","Зона "+(i+1)+" · "+fmt(z.unknown_samples)+" образцов","zone-title"),node("div",pct(z.unknown_share_percent)+" текущей выборки","zone-share"),node("div","XYZ: "+z.target.map(fmt).join(" / "),"zone-detail"),node("div",z.frustum_hint?"Ближайший по фрустуму кадр: "+String(z.frustum_hint)+" (не проверка видимости)":"Подходящего кадра по фрустуму не найдено.","zone-detail"));
+ if(z.offset_hints&&z.offset_hints.length){inner.append(node("div","3 теоретические позиции ±15° в плане JSON; не проверены на доступность/заслонение.","zone-detail"));}
+ button.append(node("span",String(i+1).padStart(2,"0"),"zone-index"),inner);button.addEventListener("click",()=>{selected=i;document.querySelectorAll(".zone").forEach((el,k)=>{el.classList.toggle("active",i===k);el.setAttribute("aria-pressed",String(i===k));});scheduleDraw();});zoneList.append(button);});
+ $("edge-warning").textContent=report.boundary.computed?"Открытые края: "+fmt(report.boundary.boundary_edge_count)+". Возможны естественные границы, разрывы швов или дыры; требуется визуальная проверка.":"Границы не рассчитаны: "+String(report.boundary.reason||"");
+ $("error").textContent="";scheduleDraw();
+}
+function scheduleDraw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;draw()});}
+function draw(){if(!report)return;const rect=cv.getBoundingClientRect();const dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.max(1,Math.floor(rect.width*dpr));cv.height=Math.max(1,Math.floor(rect.height*dpr));ctx.scale(dpr,dpr);const W=rect.width,H=rect.height;
+ ctx.clearRect(0,0,W,H);const [lo,hi]=report.preview.bounds;const center=lo.map((x,i)=>(x+hi[i])/2);const diag=Math.hypot(...hi.map((x,i)=>x-lo[i]));const scale=Math.min(W,H)*.79*zoom/Math.max(1e-12,diag);const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+ function pr(p){let x=p[0]-center[0],y=p[1]-center[1],z=p[2]-center[2];let a=x*ca-z*sa,b=x*sa+z*ca;let v=y*ce-b*se,depth=y*se+b*ce;return [W/2+a*scale,H/2-v*scale,depth];}
+ if($("mesh").checked){let triangles=report.preview.triangles.map(t=>t.map(pr));triangles.sort((a,b)=>(b[0][2]+b[1][2]+b[2][2])-(a[0][2]+a[1][2]+a[2][2]));ctx.fillStyle="#77828c22";ctx.strokeStyle="#b7c3ca24";ctx.lineWidth=.55;
+ for(const t of triangles){ctx.beginPath();ctx.moveTo(t[0][0],t[0][1]);ctx.lineTo(t[1][0],t[1][1]);ctx.lineTo(t[2][0],t[2][1]);ctx.closePath();ctx.fill();ctx.stroke();}}
+ if($("boundaries").checked){ctx.strokeStyle="#83bed688";ctx.lineWidth=1.1;ctx.beginPath();for(const e of report.boundary.edges){const a=pr(e[0]),b=pr(e[1]);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}ctx.stroke();}
+ const allowed=[$("show-unknown").checked,$("show-weak").checked,$("show-strong").checked];const groups=[[],[],[]];
+ for(const p of report.preview.samples)if(allowed[p[3]]){let q=pr(p);groups[p[3]].push(q);}
+ for(let i=0;i<3;i++){ctx.fillStyle=colors[i]+"c9";for(const q of groups[i]){if(q[0]<0||q[0]>W||q[1]<0||q[1]>H)continue;ctx.fillRect(q[0]-1,q[1]-1,2.1,2.1);}}
+ if($("cams").checked){ctx.fillStyle="#b5dce9";for(const p of report.preview.camera_centers){const q=pr(p);ctx.beginPath();ctx.arc(q[0],q[1],3,0,Math.PI*2);ctx.fill();}}
+ if(selected!==null&&report.zones[selected]){const z=report.zones[selected],q=pr(z.target);ctx.strokeStyle="#ffffff";ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(q[0],q[1],10,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(q[0]-14,q[1]);ctx.lineTo(q[0]+14,q[1]);ctx.moveTo(q[0],q[1]-14);ctx.lineTo(q[0],q[1]+14);ctx.stroke();if(z.anchor_center&&$("cams").checked){const a=pr(z.anchor_center);ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();ctx.setLineDash([]);}if(z.offset_hints&&$("cams").checked){ctx.strokeStyle="#f1aa4f";for(const h of z.offset_hints){const a=pr(h.position);ctx.strokeRect(a[0]-3,a[1]-3,6,6);}}}
+}
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener("pointermove",e=>{if(!drag)return;az+=(e.clientX-drag.x)*.009;el=Math.max(-1.5,Math.min(1.5,el+(e.clientY-drag.y)*.009));drag={x:e.clientX,y:e.clientY};scheduleDraw();});
+for(const event of ["pointerup","pointercancel","lostpointercapture"])cv.addEventListener(event,()=>drag=null);
+cv.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.35,Math.min(7,zoom*Math.exp(-e.deltaY*.0012)));scheduleDraw();},{passive:false});
+cv.addEventListener("keydown",e=>{switch(e.key){case"ArrowLeft":az-=.13;break;case"ArrowRight":az+=.13;break;case"ArrowUp":el=Math.min(1.5,el+.13);break;case"ArrowDown":el=Math.max(-1.5,el-.13);break;case"+":case"=":zoom=Math.min(7,zoom*1.1);break;case"-":zoom=Math.max(.35,zoom/1.1);break;default:return;}e.preventDefault();scheduleDraw();});
+for(const id of ["mesh","show-strong","show-weak","show-unknown","boundaries","cams"])$(id).addEventListener("change",scheduleDraw);
+$("reset").addEventListener("click",()=>{az=-.37;el=.32;zoom=1;selected=null;document.querySelectorAll(".zone").forEach(n=>{n.classList.remove("active");n.setAttribute("aria-pressed","false")});scheduleDraw();});
+$("export").addEventListener("click",()=>{if(!report)return;const plan={schema:"cardinal-capture-plan-v1",label:report.label,warning:"Не точный план траектории; неизвестная область относится к выборке существующей сетки. Проверяйте доступность, заслонение и безопасность.",metrics:report.metrics,zones:report.zones};const url=URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)],{type:"application/json"}));const a=node("a");a.href=url;a.download="CARDINAL-capture-plan.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);});
+$("open-report").addEventListener("change",async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>20*1024*1024)throw Error("Файл отчёта слишком большой");const data=JSON.parse(await f.text());setReport(data);}catch(err){$("error").textContent="Отчёт не открыт: "+err.message;}finally{e.target.value="";}});
+new ResizeObserver(scheduleDraw).observe(cv);
+try{setReport(JSON.parse($("embedded-report").textContent));}catch(e){$("error").textContent="Не удалось открыть встроенный отчёт: "+e.message;}
+</script>
+</body></html>
